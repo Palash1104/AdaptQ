@@ -1,0 +1,5 @@
+__pycache__/
+*.npy
+open-kbp-opt-data/
+.venv310/
+models/*.keras
