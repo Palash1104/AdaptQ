@@ -1,0 +1,56 @@
+{
+  "no_correction": {
+    "mean_improvement": -2.879970664986275,
+    "std_improvement": 0.7690977542240865,
+    "mean_correction": 0.0,
+    "mean_final_violations": 3.3,
+    "mean_initial_violations": 3.2
+  },
+  "greedy": {
+    "mean_improvement": -1.9104476704180395,
+    "std_improvement": 3.4519501975696785,
+    "mean_correction": 0.10800000429153442,
+    "mean_final_violations": 3.3,
+    "mean_initial_violations": 3.2
+  },
+  "classical": {
+    "mean_improvement": -0.23993152403896084,
+    "std_improvement": 3.065990980273971,
+    "mean_correction": 0.13192004933953286,
+    "mean_final_violations": 3.8,
+    "mean_initial_violations": 3.2,
+    "params": 6434
+  },
+  "quantum": {
+    "mean_improvement": -2.410318120078132,
+    "std_improvement": 0.4528598343871748,
+    "mean_correction": 0.028362408094108105,
+    "mean_final_violations": 4.1,
+    "mean_initial_violations": 3.2,
+    "params": 5779,
+    "qubits": 8
+  },
+  "config": {
+    "agent": "both",
+    "data_dir": "../open-kbp-opt-data/reference-plans",
+    "train_patients": 10,
+    "eval_patients": 10,
+    "updates": 15,
+    "episodes_per_update": 8,
+    "ppo_epochs": 4,
+    "minibatch_size": 64,
+    "beam_subdivisions": 1,
+    "correction_bound": 0.2,
+    "correction_penalty": 0.0,
+    "fractions": 30,
+    "decision_points": 5,
+    "qubits": 8,
+    "vqc_layers": 3,
+    "no_reuploading": false,
+    "learning_rate": 0.003,
+    "eval_every": 10,
+    "eval_subset": 15,
+    "seed": 42,
+    "outdir": "results"
+  }
+}
