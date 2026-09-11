@@ -784,31 +784,54 @@ else:
             with col:
                 if st.button(f"Apply {label.split()[0].lower()}",
                              use_container_width=True, type="primary"):
+                    # Captured BEFORE step(), because step() applies the
+                    # correction and then advances the clock -- so the
+                    # objective afterwards reflects the next checkpoint's
+                    # drifted anatomy, not the effect of this correction.
+                    # s["score"] is the corrected plan on TODAY's anatomy.
+                    record = {
+                        "Checkpoint": env.step_index + 1,
+                        "Decision": label.split(" (")[0],
+                        "Drifted score": round(current_score, 2),
+                        "After correction": round(s["score"], 2),
+                        "Recovered": f"{s['score_delta']:+.2f}",
+                        "Largest change": f"{s['max_change_pct']:.1f}%",
+                        "Violations": (
+                            f"{current_violations} -> {s['violations']}"
+                        ),
+                    }
+
                     _, reward, done = env.step(action)
-                    st.session_state.history.append(
-                        {
-                            "checkpoint": env.step_index,
-                            "decision": label,
-                            "change": f"{s['max_change_pct']:.1f}%",
-                            "violations": env.constraint_violations(),
-                            "score": round(env.treatment_objective(), 2),
-                        }
+
+                    record["Score next checkpoint"] = round(
+                        env.treatment_objective(), 2
                     )
+
+                    st.session_state.history.append(record)
                     st.session_state.finished = done
                     st.rerun()
 
         with dcols[-1]:
             if st.button("Reject all", use_container_width=True):
+                record = {
+                    "Checkpoint": env.step_index + 1,
+                    "Decision": "No correction",
+                    "Drifted score": round(current_score, 2),
+                    "After correction": round(current_score, 2),
+                    "Recovered": "+0.00",
+                    "Largest change": "0.0%",
+                    "Violations": (
+                        f"{current_violations} -> {current_violations}"
+                    ),
+                }
+
                 _, reward, done = env.step(np.zeros(action_dim))
-                st.session_state.history.append(
-                    {
-                        "checkpoint": env.step_index,
-                        "decision": "No correction",
-                        "change": "0.0%",
-                        "violations": env.constraint_violations(),
-                        "score": round(env.treatment_objective(), 2),
-                    }
+
+                record["Score next checkpoint"] = round(
+                    env.treatment_objective(), 2
                 )
+
+                st.session_state.history.append(record)
                 st.session_state.finished = done
                 st.rerun()
 
@@ -818,7 +841,42 @@ else:
     # ==========================================================
 
     if st.session_state.history:
+
         st.divider()
         st.subheader("Decisions this course")
+
+        st.caption(
+            "**Drifted score** is the approved plan on that day's "
+            "anatomy, before any correction. **After correction** is "
+            "the same anatomy with the chosen adjustment applied. "
+            "**Recovered** is the difference — what the correction "
+            "bought. **Score next checkpoint** is where the plan stands "
+            "once the clock advances and the anatomy drifts again."
+        )
+
         st.dataframe(st.session_state.history, hide_index=True,
                      use_container_width=True)
+
+        recovered = [
+            float(h["Recovered"]) for h in st.session_state.history
+        ]
+        changes = [
+            float(h["Largest change"].rstrip("%"))
+            for h in st.session_state.history
+        ]
+
+        h1, h2, h3 = st.columns(3)
+        h1.metric("Total recovered", f"{sum(recovered):+.2f}")
+        h2.metric("Mean correction", f"{np.mean(changes):.1f}%")
+        h3.metric(
+            "Score vs planning",
+            f"{env.treatment_objective():.2f}",
+            delta=f"{env.treatment_objective() - st.session_state.start_score:+.2f}",
+        )
+
+        st.caption(
+            "Total recovered is the plan quality the corrections bought "
+            "back. It does not equal the change in overall score, "
+            "because anatomy keeps drifting between checkpoints — the "
+            "agent is running to stand still."
+        )
